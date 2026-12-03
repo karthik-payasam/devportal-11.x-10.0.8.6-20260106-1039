@@ -1,0 +1,261 @@
+<style>
+/* General reset */
+/* Main Product API heading */
+ul, li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.all-main-menu > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #004080;
+  color: white;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 6px 6px 0 0;
+}
+
+/* Submenu container for products */
+.all-submenu {
+  background: #f5f8fa;
+  border: 1px solid #d0d7de;
+  border-top: none;
+}
+
+/* Each product row */
+.all-submenu li > a {
+  cursor:pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  text-decoration: none;
+  background: #f9f9f9;
+  border-bottom: 1px solid #e1e4e8;
+  transition: background 0.3s ease;
+}
+{# .all-submenu li > a:hover {
+  background: #eef3f7;
+} #}
+
+/* API list under each product */
+.thirdSubmenu {
+  background: white;
+  padding-left: 10px;
+}
+.thirdSubmenu li a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 10px 18px;
+  font-size: 13px;
+  color: #004080;
+  text-decoration: none;
+  border-bottom: 1px solid #f0f0f0;
+}
+.thirdSubmenu li a:hover {
+  background: #f0f8ff;
+}
+
+/* Hide helper */
+.hide {
+  display: none;
+}
+
+/* Circle toggle icon - using CSS arrows instead of Font Awesome */
+.toggle-icon {
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #004080;
+  border-radius: 50%;
+  color: #004080;
+  background: white;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.toggle-icon.open {
+  background: #004080;
+  color: white;
+}
+
+/* Main menu arrow */
+.menu-toggle .toggle-icon::after {
+   content: "\25BC"; /* ▼ */
+    font-size: 12px;
+}
+.menu-toggle.active .toggle-icon::after {
+   content: "\25B2";
+   font-size: 12px;
+}
+
+/* Product menu plus/minus */
+.product-toggle .toggle-icon::after {
+  content:"\002B";
+  font-size: 16px;
+  font-weight: bold;
+}
+.product-toggle.active .toggle-icon::after {
+  content:  "\2212";
+  font-size: 12px;
+}
+.product-toggle.active {
+  background: linear-gradient(90deg, #0d47a1, #1976d2, #42a5f5);
+  color: white;
+}
+/* Tabs container */
+.tab-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+/* Each tab button */
+.tab-buttons a {
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #004080;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  transition: all 0.3s ease;
+}
+
+.tab-buttons a:hover {
+  background: #e0e7ff;
+  border-color: #94a3b8;
+  color: #1e40af;
+}
+
+/* Active tab */
+.tab-buttons a.active {
+  background: linear-gradient(90deg, #0d47a1, #1976d2, #42a5f5);
+  color: white;
+  border-color: #1976d2;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+.title-overflow{
+overflow:hidden;
+text-overflow:ellipsis;
+}
+</style>
+
+<div class="tab-buttons">
+  <!-- Default active = Products -->
+  <a href="https://developer.pronteff.com/devcustportal/portal/product" class="tab-btn">Products</a>
+  <a href="https://developer.pronteff.com/devcustportal/portal/api" class="tab-btn">APIs</a>
+</div>
+
+<li class="all-main-menu">
+  <!-- Main product category heading -->
+  <a class="menu-toggle">
+    <div>Product API</div>
+    {# <div class="toggle-icon"></div> #}
+  </a>
+
+  {# <ul class="all-submenu submenu hide"> #}
+    <ul class="all-submenu submenu">
+    {% for product in allProductData %}
+       <li class="product-item product-{{ product.nid }}">
+        <a class="product-toggle">
+              <div class="title-overflow"> {{ product.title }}</div>
+          <div class="toggle-icon"></div>
+        </a>
+
+        <ul class="all thirdSubmenu hide">
+          {% if product.apis %}
+            {% for api in product.apis %}
+              <li>
+                <a href="{{ api.url }}">
+                  {{ api.title }}
+                </a>
+              </li>
+            {% endfor %}
+          {% else %}
+            <li><em>No APIs available</em></li>
+          {% endif %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+</li>
+
+<script>
+
+   
+document.addEventListener('DOMContentLoaded', function () {
+  // Toggle main product API section
+/*   const mainToggle = document.querySelector('.menu-toggle');
+ mainToggle.addEventListener('click', function (e) {
+    e.preventDefault();
+    const submenu = document.querySelector('.all-submenu');
+    
+    submenu.classList.toggle('hide');
+    this.classList.toggle('active');
+    this.querySelector('.toggle-icon').classList.toggle('open');
+  });
+  */
+
+  // Toggle individual product APIs
+
+   const path = window.location.pathname;
+
+  // Handle tab active state
+  if (path.includes("api")) {
+    document.querySelector('.tab-btn[href="https://developer.pronteff.com/devcustportal/portal/api"]')?.classList.add("active");
+  } else {
+    document.querySelector('.tab-btn[href="https://developer.pronteff.com/devcustportal/portal/product"]')?.classList.add("active");
+  }
+
+  document.querySelectorAll('.product-toggle').forEach(function (toggle) {
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      const currentItem = this.parentElement; 
+      const currentSubmenu = currentItem.querySelector('.thirdSubmenu');
+       // Close all other open submenus
+     document.querySelectorAll('.product-item').forEach(function(item){
+      const submenu=item.querySelector('.thirdSubmenu');
+      const toggleBtn=item.querySelector('.product-toggle');
+      if(submenu!==currentSubmenu){
+        submenu.classList.add('hide');
+        toggleBtn.classList.remove('active');
+       toggleBtn.querySelector('.toggle-icon').classList.remove('open');
+      }
+     });
+      currentSubmenu.classList.toggle('hide');
+      this.classList.toggle('active');
+      this.querySelector('.toggle-icon').classList.toggle('open');
+    });
+  });
+
+   const currentUrl = window.location.href;
+ console.log("url is",currentUrl);
+   if (currentUrl.includes('/product/')) {
+    const productId = currentUrl.split('/product/')[1]?.split('/')[0]; // e.g. 110
+ const targetProduct = document.querySelector(`.product-${productId}`);
+  console.log(targetProduct);
+  if(targetProduct){
+   const toggle = targetProduct.querySelector('.product-toggle');
+      const submenu = targetProduct.querySelector('.thirdSubmenu');
+      // Expand submenu
+      submenu.classList.remove('hide');
+      // Add active style
+      toggle.classList.add('active');
+      toggle.querySelector('.toggle-icon').classList.add('open');
+  }
+   }
+});
+</script>
